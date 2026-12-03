@@ -129,6 +129,7 @@ header{display:flex;align-items:center;justify-content:space-between;position:re
 .bgbtn{padding:6px 16px;font-size:14px;background:var(--acc)}
 .pop{position:absolute;top:calc(100% + 6px);right:12px;width:min(320px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:40}
 .pop[hidden]{display:none}
+.wipe{background:transparent;color:var(--mute);border:1px solid var(--line);font-size:12px;font-weight:400;padding:4px 12px}
 </style>
 </head>
 <body>
@@ -175,6 +176,7 @@ header{display:flex;align-items:center;justify-content:space-between;position:re
   </table></div>
 </section>
 <section aria-label="รายการรายจ่าย"><h2>รายการทั้งหมด</h2><ul class="log" id="log"></ul></section>
+<div class="ctr"><button id="wipe" class="wipe" type="button">ล้างข้อมูลทั้งหมด</button></div>
 </main>
 <div id="ov" hidden><div class="sheet" id="sheet"></div></div>
 <script>
@@ -186,7 +188,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S.list.forEach(function(l){l.booth=String(l.booth).toUpperCase()});
 S.expenses.forEach(function(e){if(e.cat==="งานพิมพ์/หนังสือ")e.cat="งานพิมพ์"});
 function $(i){return document.getElementById(i)}
-function fmt(n){return "฿"+n.toLocaleString("th-TH",{maximumFractionDigits:2})}
+function fmt(n){return (n<0?"-":"")+"฿"+Math.abs(n).toLocaleString("th-TH",{maximumFractionDigits:2})}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 
@@ -265,6 +267,7 @@ function addBudget(){
 }
 $("bAdd").onclick=addBudget;
 $("bAmt").onkeydown=function(e){if(e.key==="Enter")addBudget()};
+$("wipe").onclick=function(){$("sheet").innerHTML='<b>ล้างข้อมูลทั้งหมด?</b><span>งบ รายจ่าย และ Shopping list จะหายทั้งหมด กู้คืนไม่ได้</span><button class="dng" data-act="wipe">ล้างข้อมูล</button><button class="sec" data-act="cancel">ยกเลิก</button>';$("ov").hidden=false};
 var retRef=null;
 function findPay(ref){var k=ref.split(":")[0],id=ref.slice(2);return (k==="e"?S.expenses:S.list).filter(function(x){return x.id===id})[0]}
 function openReturn(ref){
@@ -292,6 +295,7 @@ function openEdit(l){
 $("ov").addEventListener("click",function(e){
   var t=e.target,a=t.dataset.act;
   if(t.id==="ov"||a==="cancel"){closeSheet();return}
+  if(a==="wipe"){S={budget:"",expenses:[],list:[]};save();render();closeSheet();return}
   if(a==="ret"){var o=findPay(retRef);if(o){o.returned=true;o.repay=t.dataset.v;save();render()}closeSheet();return}
   if(a==="pay"||a==="unbuy"){
     var q=S.list.filter(function(x){return x.id===editId})[0];
